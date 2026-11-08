@@ -175,6 +175,7 @@
     nix-tree # Interactively browse dependency graphs of Nix derivations
     nix-output-monitor
     fd
+    rclone
 
     # Watch anime together online.
     ani-cli
