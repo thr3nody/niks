@@ -196,6 +196,7 @@
     # Games
     mindustry-wayland
     inputs.nix-gaming.packages.${pkgs.stdenv.hostPlatform.system}.osu-lazer-bin
+    inputs.freesmlauncher.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     # Uh, gaming utilities
     mangohud
