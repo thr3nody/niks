@@ -64,6 +64,13 @@
         position = "0x0";
         scale = 1;
       }
+      {
+        output = "HDMI-A-1";
+        mode = "preferred";
+        position = "0x0";
+        scale = 1;
+        mirror = "eDP-1";
+      }
     ];
     mouseSens = -0.6;
     touchpadScrollFactor = 0.15;
