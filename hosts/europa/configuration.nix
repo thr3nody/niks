@@ -23,6 +23,7 @@
     # On purpose (I'm lazy mate)
     ../../modules/system/securities/pam.nix
     ../../modules/system/themes/fonts.nix
+    ../../modules/system/themes/boot/plymouth.nix
   ];
 
   boot = {
