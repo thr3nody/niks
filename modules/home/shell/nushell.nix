@@ -11,6 +11,28 @@
       def ll  [...args] { ls -l  ...(if $args == [] {["."]} else {$args}) | sort-by type name -i }
       def l   [...args] { ls     ...(if $args == [] {["."]} else {$args}) | sort-by type name -i }
 
+      # Just printing all the .desktop, useless to use on its own.
+      def desktop-snapshot [] {
+        [
+          /run/current-system/sw/share/applications
+          $"/etc/profiles/per-user/($env.USER)/share/applications"
+          $"($env.HOME)/.nix-profile/share/applications"
+        ]
+        | where {|d| $d | path exists }
+        | each {|d| ls --long $d | where name =~ '\.desktop$' | select name target }
+        | flatten
+        | sort-by name
+      }
+
+      def --wrapped "nh" [...args] {
+        let before = (desktop-snapshot)
+        ^nh ...$args
+        if (desktop-snapshot) != $before {
+          rm -f ~/.cache/tofi-drun
+          print "desktop entries changed, cleared tofi cache"
+        }
+      }
+
       # WANNA GO TO NIX CONFIG? WELL HERE IT IS BOI
       def niks [] {
         cd ~/niks/
