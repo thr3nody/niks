@@ -28,10 +28,15 @@
 
   boot = {
     # Bootloader.
-    loader.systemd-boot.enable = true;
-    loader.efi.canTouchEfiVariables = true;
+    loader = {
+      systemd-boot.enable = true;
+      efi.canTouchEfiVariables = true;
+    };
 
-    initrd.luks.devices."cryptswap".device = "/dev/disk/by-uuid/468d034a-0b95-49cf-99a0-7f4a8e5e3274";
+    initrd = {
+      luks.devices."cryptswap".device = "/dev/disk/by-uuid/468d034a-0b95-49cf-99a0-7f4a8e5e3274";
+      kernelModules = ["amdgpu"];
+    };
 
     kernelParams = [
       "mem_sleep_default=deep"
