@@ -49,7 +49,26 @@
           lualine_a = ["mode"];
           lualine_b = ["branch" "diff" "diagnostics"];
           lualine_c = ["filename"];
-          lualine_x = ["filetype"];
+          lualine_x = [
+            {
+              __unkeyed-1.__raw = ''
+                function()
+                  local wc = vim.fn.wordcount()
+                  if wc.visual_words then
+                    return wc.visual_words .. " words (sel)"
+                  end
+                  return wc.words .. " words"
+                end
+              '';
+              cond.__raw = ''
+                function()
+                  local ft = vim.bo.filetype
+                  return ft == "markdown" or ft == "text" or ft == "tex" or ft == "typ" or ft == "typst"
+                end
+              '';
+            }
+            "filetype"
+          ];
           lualine_y = ["progress"];
           lualine_z = [''" " .. os.date("%R")''];
         };
