@@ -200,7 +200,14 @@
     MemoryMax = "4096M";
   };
 
-  services.upower.enable = true;
+  services = {
+    upower.enable = true;
+    windscribe = {
+      enable = true;
+      variant = "cli";
+      autoStart = false;
+    };
+  };
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
