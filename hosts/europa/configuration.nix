@@ -106,6 +106,9 @@
     drawio
     blender
 
+    vscode
+    antigravity-ide-fhs
+
     pavucontrol
 
     # Input test thingy
