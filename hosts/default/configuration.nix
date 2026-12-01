@@ -92,6 +92,7 @@
     packages = with pkgs; [
       signal-desktop
       vesktop
+      legcord
     ];
     shell = pkgs.nushell;
   };
