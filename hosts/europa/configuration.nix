@@ -105,6 +105,7 @@
     motrix
     drawio
     blender
+    audacity
 
     vscode
     antigravity-ide-fhs
