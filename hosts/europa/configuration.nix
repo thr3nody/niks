@@ -8,6 +8,7 @@
     ./hardware-configuration.nix
 
     inputs.home-manager.nixosModules.default
+    inputs.windscribe.nixosModules.windscribe
 
     # Truly modular (I guess...)
     ../../modules/system/audio/default.nix

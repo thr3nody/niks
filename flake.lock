@@ -307,6 +307,7 @@
         "nixpkgs": "nixpkgs_2",
         "nixvim": "nixvim",
         "spicetify-nix": "spicetify-nix",
+        "windscribe": "windscribe",
         "zen-browser": "zen-browser"
       }
     },
@@ -375,6 +376,26 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "windscribe": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791274682,
+        "narHash": "sha256-uxVaHr0Pltt84WDbXzoasX+JUJ4m/66xOyV/3MDR3zE=",
+        "owner": "ParkerrDev",
+        "repo": "nixpkgs-windscribe",
+        "rev": "706cebc8f36fd8273dccd7996d24171b8038431f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ParkerrDev",
+        "repo": "nixpkgs-windscribe",
         "type": "github"
       }
     },

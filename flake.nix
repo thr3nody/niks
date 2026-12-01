@@ -29,6 +29,11 @@
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
 
     nix-gaming.url = "github:fufexan/nix-gaming";
+
+    windscribe = {
+      url = "github:ParkerrDev/nixpkgs-windscribe";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
