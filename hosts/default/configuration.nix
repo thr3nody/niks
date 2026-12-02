@@ -95,7 +95,6 @@
     extraGroups = ["networkmanager" "wheel" "docker" "kvm" "dialout"];
     packages = with pkgs; [
       signal-desktop
-      vesktop
       legcord
     ];
     shell = pkgs.nushell;

@@ -286,6 +286,11 @@
             no_screen_share = true;
           }
           {
+            match.class = "equibop";
+            workspace = "1";
+            no_screen_share = true;
+          }
+          {
             match.class = "signal";
             workspace = "1";
             no_screen_share = true;

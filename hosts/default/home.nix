@@ -15,6 +15,7 @@
     ../../modules/home/programs/btop/default.nix
     ../../modules/home/programs/clipse/default.nix
     ../../modules/home/programs/musikcube/default.nix
+    ../../modules/home/programs/equibop/default.nix
 
     ../../modules/home/shell/nushell.nix
 
