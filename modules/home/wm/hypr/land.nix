@@ -267,6 +267,11 @@
 
         window_rule = [
           {
+            match.class = "^(kitty|secretty|moosic|clipse|peaclock)$";
+            suppress_event = "maximize";
+          }
+
+          {
             match.class = "moosic";
             workspace = "5";
           }

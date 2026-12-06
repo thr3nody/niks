@@ -5,6 +5,7 @@
 }: {
   programs.nushell = {
     enable = true;
+    loadSessionVariables = true;
     extraConfig = ''
       def lla [...args] { ls -la ...(if $args == [] {["."]} else {$args}) | sort-by type name -i }
       def la  [...args] { ls -a  ...(if $args == [] {["."]} else {$args}) | sort-by type name -i }
@@ -90,46 +91,38 @@
         }
       }
 
-      let carapace_completer = {|spans: list<string>|
-        carapace $spans.0 nushell ...$spans
-        | from json
-        | if ($in | default [] | where value == $"($spans | last)ERR" | is-empty) { $in } else { null }
+      let carapace_completer = {|place|
+          carapace $place.command.0 nushell ...$place.command | from json
       }
 
       $env.CARAPACE_BRIDGES = 'zsh,fish,bash,inshellisense'
 
-      let zoxide_completer = {|spans|
-          $spans | skip 1 | zoxide query -l ...$in | lines | where {|x| $x != $env.PWD}
+      let zoxide_completer = {|place|
+        $place.command | skip 1 | zoxide query -l ...$in | lines | where {|x| $x != $env.PWD}
       }
 
-      let fish_completer = {|spans|
-        ${lib.getExe pkgs.fish} --command $'complete "--do-complete=($spans | str join " ")"'
-        | $"value(char tab)description(char newline)" + $in
-        | from tsv --flexible --no-infer
-      }
-
-      let multiple_completers = {|spans|
-        ## alias fixer start https://www.nushell.sh/cookbook/external_completers.html#alias-completions
-        let expanded_alias = scope aliases
-        | where name == $spans.0
-        | get -o 0.expansion
-
-        let spans = if $expanded_alias != null {
-          $spans
-          | skip 1
-          | prepend ($expanded_alias | split row ' ' | take 1)
-        } else {
-          $spans
+      let fish_completer = {|place|
+        ${lib.getExe pkgs.fish} --command $"complete '--do-complete=($place.command | str replace --all "'" "\\'" | str join ' ')'"
+        | from tsv --flexible --noheaders
+        | rename value description
+        | update value {|row|
+          let value = $row.value
+          let need_quote = ['\' ',' '[' ']' '(' ')' ' ' '\t' "'" '"' "`"] | any {$in in $value}
+          if ($need_quote and ($value | path exists)) {
+            let expanded_path = if ($value starts-with '~') {$value | path expand --no-symlink} else {$value}
+            $'"($expanded_path | str replace --all "\"" "\\\"")"'
+          } else {$value}
         }
-        ## alias fixer end
+      }
 
-        match $spans.0 {
+      let multiple_completers = {|place|
+        match $place.command.0 {
           __zoxide_z | __zoxide_zi => $zoxide_completer
-          nu => $fish_completer
           git => $fish_completer
           _ => $carapace_completer
-        } | do $in $spans
+        } | do $in $place
       }
+      $env.config.completions.external.completer = $multiple_completers
 
       $env.config = {
         show_banner: false
@@ -145,78 +138,76 @@
             completer: $multiple_completers
           }
         }
-        keybindings: [
-          {
-            name: left
-            modifier: control
-            keycode: char_h
-            mode: [emacs, vi_normal, vi_insert]
-            event: {
-              until: [
-                { send: MenuLeft }
-                { edit: MoveLeft }
-                { send: Left }
-              ]
-            }
-          }
-
-          {
-            name: right
-            modifier: control
-            keycode: char_l
-            mode: [emacs, vi_normal, vi_insert]
-            event: {
-              until: [
-                { send: HistoryHintWordComplete }
-                { send: MenuRight }
-                { edit: MoveRight }
-                { send: Right }
-              ]
-            }
-          }
-
-          {
-            name: right_full_complete
-            modifier: alt
-            keycode: char_l
-            mode: [emacs, vi_normal, vi_insert]
-            event: {
-              until: [
-                { send: HistoryHintComplete }
-                { send: MenuRight }
-                { edit: MoveRight }
-                { send: Right }
-              ]
-            }
-          }
-
-          {
-            name: up
-            modifier: control
-            keycode: char_k
-            mode: [emacs, vi_normal, vi_insert]
-            event: {
-              until: [
-                { send: MenuUp }
-                { send: Down }
-              ]
-            }
-          }
-
-          {
-            name: down
-            modifier: control
-            keycode: char_j
-            mode: [emacs, vi_normal, vi_insert]
-            event: {
-              until: [
-                { send: MenuDown }
-                { send: Down }
-              ]
-            }
-          }
-        ]
       }
+
+      $env.config.keybindings = (config default).keybindings
+      $env.config.keybindings ++= [
+        {
+          name: left
+          modifier: control
+          keycode: char_h
+          mode: [emacs, vi_normal, vi_insert]
+          event: {
+            until: [
+              { send: MenuLeft }
+              { edit: MoveLeft }
+              { send: Left }
+            ]
+          }
+        }
+        {
+          name: right
+          modifier: control
+          keycode: char_l
+          mode: [emacs, vi_normal, vi_insert]
+          event: {
+            until: [
+              { send: HistoryHintWordComplete }
+              { send: MenuRight }
+              { edit: MoveRight }
+              { send: Right }
+            ]
+          }
+        }
+        {
+          name: right_full_complete
+          modifier: alt
+          keycode: char_l
+          mode: [emacs, vi_normal, vi_insert]
+          event: {
+            until: [
+              { send: HistoryHintComplete }
+              { send: MenuRight }
+              { edit: MoveRight }
+              { send: Right }
+            ]
+          }
+        }
+        {
+          name: up
+          modifier: control
+          keycode: char_k
+          mode: [emacs, vi_normal, vi_insert]
+          event: {
+            until: [
+              { send: MenuUp }
+              { send: Down }
+            ]
+          }
+        }
+        {
+          name: down
+          modifier: control
+          keycode: char_j
+          mode: [emacs, vi_normal, vi_insert]
+          event: {
+            until: [
+              { send: MenuDown }
+              { send: Down }
+            ]
+          }
+        }
+      ]
 
       $env.PATH = ($env.PATH |
         split row (char esep) |
