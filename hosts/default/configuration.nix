@@ -204,7 +204,7 @@
     # Uh, gaming utilities
     mangohud
     protonup-ng
-    bottles
+    (bottles.override {removeWarningPopup = true;})
   ];
 
   environment = {
